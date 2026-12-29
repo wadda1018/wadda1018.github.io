@@ -14,3 +14,8 @@ function poster(w) {
   const a = ART[w.art] || ART.run, id = "g" + gid++;
   return `<svg viewBox="0 0 300 533" preserveAspectRatio="xMidYMid slice" aria-hidden="true"${w.hue ? ` style="filter:hue-rotate(${+w.hue}deg)"` : ""}><defs><linearGradient id="${id}" x2="0" y2="1"><stop stop-color="${a[0]}"/><stop offset="1" stop-color="${a[1]}"/></linearGradient></defs><path fill="url(#${id})" d="M0 0h300v540H0z"/>${a[2]}</svg>`;
 }
+
+/* 인물 사진이 없을 때 나오는 임시 얼굴 */
+function face(c) {
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><path fill="#4b4b55" d="M0 0h100v100H0z"/>${c.short ? "" : `<path fill="${c.hair}" d="M22 48Q20 14 50 14T78 48V92H22Z"/>`}<path fill="${c.wear}" d="M14 100Q16 76 42 74H58Q84 76 86 100Z"/><path fill="#d9a588" d="M42 60h16v18q-8 7-16 0z"/><path fill="#f2c7ac" d="M30 42Q30 24 50 24T70 42Q70 68 50 70 30 68 30 42Z"/><path fill="${c.hair}" d="M27 46Q24 16 50 15T73 46Q68 38 64 31 52 40 36 35 31 39 27 46Z"/><g fill="#2a1c1c"><circle cx="41" cy="48" r="2.600"/><circle cx="59" cy="48" r="2.600"/></g><path d="M45 60q5 3 10 0" stroke="#a8544c" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
+}

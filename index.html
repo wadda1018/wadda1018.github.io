@@ -3,19 +3,20 @@
 <head>
 <meta charset="utf-8">
 <title>내 영상 포트폴리오</title>
-<meta name="claude:search" content="A video creator's portfolio site in Korean and English: a featured film, a sortable grid of vertical videos, series, brand work and a media kit with a contact dialog. Deep petrol background, apricot accent and illustrated film posters. Currently filled with sample content.">
+<meta name="claude:search" content="A video creator's portfolio site in Korean and English: a featured film, a sortable grid of vertical videos, series, brand work and a media kit with a contact dialog. Near-black background, coral red accent and illustrated film posters. Currently filled with sample content.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="영상 크리에이터 포트폴리오 - 작품, 시리즈, 광고 작업, 미디어킷">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="styles.css?v=2">
 </head>
 <body>
 <header class="band top">
-  <a class="brand" href="#works" id="brand"></a>
-  <nav id="tabs"></nav>
-  <div class="acts"><button id="lang" type="button" class="quiet"></button><button id="ask" type="button"></button></div>
+  <a class="me" href="#works"><span class="ava" id="ava"></span><span><b id="brand"></b><small id="role"></small></span></a>
+  <div class="acts"><button id="lang" type="button" class="quiet"></button><a class="btn quiet" id="kitbtn" href="#kit"></a><button id="ask" type="button"></button></div>
+  <div class="pills" id="pills"></div>
 </header>
-<section class="hero band" id="hero"></section>
+<section class="band" id="hero"></section>
+<nav class="band" id="tabs"></nav>
 <main class="band" id="main"></main>
 <footer class="band"><span id="foot"></span><span id="links"></span></footer>
 
@@ -27,8 +28,8 @@
   <div class="row"><button id="copy" type="button"></button><a class="btn quiet" id="gmail" target="_blank" rel="noopener"></a><button id="cclose" type="button" class="quiet"></button></div>
   <p id="note" aria-live="polite"></p>
 </dialog>
-<script src="data.js"></script>
-<script src="posters.js"></script>
-<script src="app.js"></script>
+<script src="data.js?v=2"></script>
+<script src="posters.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>
