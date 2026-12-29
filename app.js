@@ -1,0 +1,84 @@
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+const T = {
+  ko: { works: "작품", series: "시리즈", ads: "광고 작업", kit: "미디어킷", ask: "문의하기", lang: "EN", play: "대표작 보기", pop: "인기순", new: "최신순", views: "조회", total: "누적 조회수", fol: "팔로워", count: "작품 수", eps: "편", close: "닫기", prev: "이전", next: "다음", ct: "광고·협업 문의", cs: "브랜드 소개와 원하시는 일정을 메일로 보내 주세요.", copy: "주소 복사", copied: "복사했습니다.", nocopy: "위 주소를 직접 선택해 복사해 주세요.", gmail: "Gmail로 쓰기", by: "채널별 팔로워", tools: "사용 툴", fields: "잘 맞는 분야", top: "많이 본 작품", orig: "원본 보기", novid: "아직 영상이 연결되지 않은 샘플입니다.", sample: "지금 보이는 이름, 작품, 숫자는 모두 샘플입니다.", none: "아직 등록된 작품이 없습니다." },
+  en: { works: "Works", series: "Series", ads: "Brand work", kit: "Media kit", ask: "Contact", lang: "한국어", play: "Watch featured", pop: "Popular", new: "Latest", views: "views", total: "Total views", fol: "Followers", count: "Works", eps: "episodes", close: "Close", prev: "Previous", next: "Next", ct: "Work with me", cs: "Email me about your brand and the dates you have in mind.", copy: "Copy address", copied: "Copied.", nocopy: "Please select and copy the address above.", gmail: "Write in Gmail", by: "Followers by channel", tools: "Tools", fields: "Good fit for", top: "Most watched", orig: "Open original", novid: "This is a sample with no video attached yet.", sample: "The name, works and numbers shown are all samples.", none: "No works here yet." }
+};
+const W = SITE.works, tabs = ["works", "series", "ads", "kit"];
+let L = "ko", sort = "pop", list = [], at = 0;
+try { L = localStorage.lang === "en" ? "en" : "ko"; } catch {}
+const t = k => T[L][k];
+const tx = v => esc(v && typeof v === "object" ? v[L] || v.ko : v);
+const num = n => new Intl.NumberFormat(L, { notation: "compact", maximumFractionDigits: 1 }).format(n || 0);
+const day = d => (d || "").replaceAll("-", ".");
+const sum = (a, k) => a.reduce((s, x) => s + (x[k] || 0), 0);
+const url = u => /^(https?:|media\/)/.test(u || "") ? esc(u) : "";
+const pic = w => url(w.thumb) ? `<img src="${url(w.thumb)}" alt="" loading="lazy">` : poster(w);
+const cap = w => `<div class="cap"><b>${tx(w.title)}</b><span><i style="font-style:normal">${t("views")} ${num(w.views)}</i><i style="font-style:normal">${esc(w.brand || w.tool)}</i></span></div>`;
+const card = w => `<button type="button" class="card" data-w="${W.indexOf(w)}">${pic(w)}${cap(w)}</button>`;
+const grid = a => a.length ? `<div class="grid">${a.map(card).join("")}</div>` : `<p>${t("none")}</p>`;
+const byViews = a => [...a].sort((x, y) => (y.views || 0) - (x.views || 0));
+const group = k => { const m = new Map(); W.filter(w => w[k]).forEach(w => m.set(w[k], [...(m.get(w[k]) || []), w])); return [...m]; };
+
+const views = {
+  works: () => `<div class="chips">${["pop", "new"].map(s => `<button type="button" class="quiet" data-sort="${s}" aria-pressed="${sort === s}">${t(s)}</button>`).join("")}</div>` + grid(sort === "pop" ? byViews(W) : [...W].sort((a, b) => (b.date || "").localeCompare(a.date || ""))),
+  series: () => group("series").map(([n, a]) => `<section class="set"><h2>${esc(n)}</h2><p>${a.length} ${t("eps")}, ${t("views")} ${num(sum(a, "views"))}</p>${grid(a.sort((x, y) => (x.date || "").localeCompare(y.date || "")))}</section>`).join("") || grid([]),
+  ads: () => grid(byViews(W.filter(w => w.brand))),
+  kit: () => {
+    const max = Math.max(1, ...SITE.channels.map(c => c.followers));
+    return `<div class="kit"><section><h1>${tx(SITE.name)}</h1><p class="lead">${tx(SITE.intro)}</p>${stats()}</section>
+    <section><h2>${t("by")}</h2>${SITE.channels.map(c => `<div class="bar"><span>${esc(c.name)}</span><i style="width:${c.followers / max * 100}%"></i><em>${num(c.followers)}</em></div>`).join("")}</section>
+    <section><h2>${t("top")}</h2><ul>${byViews(W).slice(0, 5).map(w => `<li><span>${tx(w.title)}</span><span>${num(w.views)}</span></li>`).join("")}</ul></section>
+    <section><h2>${t("fields")}</h2><p>${SITE.fields.map(tx).join(", ")}</p><h2 style="margin-top:30px">${t("tools")}</h2><p>${[...new Set(W.map(w => w.tool).filter(Boolean))].map(esc).join(", ")}</p></section></div>`;
+  }
+};
+const stats = () => `<dl class="stats">${[["fol", sum(SITE.channels, "followers")], ["total", sum(W, "views")], ["count", W.length]].map(([k, n]) => `<div><dt>${t(k)}</dt><dd class="big">${num(n)}</dd></div>`).join("")}</dl>`;
+const tab = () => tabs.includes(location.hash.slice(1)) ? location.hash.slice(1) : "works";
+
+function draw() {
+  const now = tab(), f = W[SITE.featured];
+  document.documentElement.lang = L;
+  $("brand").innerHTML = tx(SITE.name);
+  $("tabs").innerHTML = tabs.map(k => `<a href="#${k}"${k === now ? ' aria-current="page"' : ""}>${t(k)}</a>`).join("");
+  for (const [id, k] of [["lang", "lang"], ["ask", "ask"], ["prev", "prev"], ["next", "next"], ["pclose", "close"], ["ctitle", "ct"], ["csub", "cs"], ["copy", "copy"], ["gmail", "gmail"], ["cclose", "close"]]) $(id).textContent = t(k);
+  $("mail").textContent = SITE.email;
+  $("gmail").href = "https://mail.google.com/mail/?view=cm&to=" + encodeURIComponent(SITE.email);
+  $("hero").hidden = now !== "works" || !f;
+  $("hero").style.display = $("hero").hidden ? "none" : "";
+  if (f) $("hero").innerHTML = `<div class="say"><h1>${tx(SITE.role)}</h1><p class="sub">${tx(SITE.intro)}</p><button type="button" data-w="${SITE.featured}">${t("play")}</button>${stats()}</div><button type="button" class="art" data-w="${SITE.featured}">${pic(f)}${cap(f)}</button>`;
+  $("main").innerHTML = views[now]();
+  $("foot").textContent = SITE.sample ? t("sample") : "© " + new Date().getFullYear() + " " + (SITE.name[L] || SITE.name);
+  $("links").innerHTML = SITE.channels.filter(c => url(c.url)).map(c => `<a href="${url(c.url)}" target="_blank" rel="noopener">${esc(c.name)}</a>`).join("");
+}
+function show(i) {
+  at = (i + list.length) % list.length;
+  const w = W[list[at]];
+  $("stage").innerHTML = url(w.video) ? `<video src="${url(w.video)}" controls autoplay playsinline loop></video>`
+    : w.youtube ? `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(w.youtube)}?autoplay=1" allow="autoplay; fullscreen" title="${tx(w.title)}"></iframe>` : pic(w);
+  $("ptitle").innerHTML = tx(w.title);
+  $("pmeta").innerHTML = [day(w.date), t("views") + " " + num(w.views), esc(w.tool), esc(w.brand)].filter(Boolean).join("\n")
+    + (url(w.link) ? `\n<a href="${url(w.link)}" target="_blank" rel="noopener">${t("orig")}</a>` : "")
+    + (w.video || w.youtube || w.link ? "" : "\n" + t("novid"));
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-w],[data-sort]");
+  if (!b) return;
+  if (b.dataset.sort) { sort = b.dataset.sort; draw(); document.querySelector(`[data-sort=${sort}]`).focus(); return; }
+  list = [...new Set([...document.querySelectorAll("#main [data-w]")].map(x => +x.dataset.w))];
+  show(Math.max(0, list.indexOf(+b.dataset.w)));
+  $("player").showModal();
+});
+$("prev").onclick = () => show(at - 1);
+$("next").onclick = () => show(at + 1);
+$("player").addEventListener("keydown", e => { if (e.target.tagName === "VIDEO") return; if (e.key === "ArrowLeft") show(at - 1); if (e.key === "ArrowRight") show(at + 1); });
+$("player").addEventListener("close", () => $("stage").innerHTML = "");
+$("pclose").onclick = () => $("player").close();
+$("cclose").onclick = () => $("contact").close();
+$("ask").onclick = () => { $("note").textContent = ""; $("contact").showModal(); };
+$("copy").onclick = async () => { try { await navigator.clipboard.writeText(SITE.email); $("note").textContent = t("copied"); } catch { $("note").textContent = t("nocopy"); } };
+for (const d of document.querySelectorAll("dialog")) d.addEventListener("click", e => { if (e.target === d) { const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close(); } });
+$("lang").onclick = () => { L = L === "ko" ? "en" : "ko"; try { localStorage.lang = L; } catch {} draw(); };
+addEventListener("hashchange", () => { draw(); scrollTo(0, 0); });
+draw();
+}
