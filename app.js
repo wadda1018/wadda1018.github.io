@@ -2,8 +2,8 @@
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 const T = {
-  ko: { works: "작품", series: "시리즈", ads: "광고 작업", kit: "미디어킷", ask: "문의하기", lang: "EN", play: "대표작 보기", pop: "인기순", new: "최신순", week: "이번 주", all: "전체", cast: "등장인물", views: "조회수", total: "누적 조회수", fol: "팔로워", subs: "유튜브 구독자", count: "작품 수", eps: "편", close: "닫기", prev: "이전", next: "다음", ct: "광고·협업 문의", cs: "브랜드 소개와 원하시는 일정을 메일로 보내 주세요.", copy: "주소 복사", copied: "복사했습니다.", nocopy: "위 주소를 직접 선택해 복사해 주세요.", gmail: "Gmail로 쓰기", by: "채널별 팔로워", tools: "사용 툴", partners: "크리에이터 파트너(CPP)", top: "많이 본 작품", orig: "원본 보기", novid: "아직 영상이 연결되지 않은 샘플입니다.", sample: "지금 보이는 작품, 숫자, 이메일은 샘플입니다.", none: "아직 등록된 작품이 없습니다." },
-  en: { works: "Works", series: "Series", ads: "Brand work", kit: "Media kit", ask: "Contact", lang: "한국어", play: "Watch featured", pop: "Popular", new: "Latest", week: "This week", all: "All", cast: "Cast", views: "views", total: "Total views", fol: "Followers", subs: "YouTube subscribers", count: "Works", eps: "episodes", close: "Close", prev: "Previous", next: "Next", ct: "Work with me", cs: "Email me about your brand and the dates you have in mind.", copy: "Copy address", copied: "Copied.", nocopy: "Please select and copy the address above.", gmail: "Write in Gmail", by: "Followers by channel", tools: "Tools", partners: "Creator partner programs", top: "Most watched", orig: "Open original", novid: "This is a sample with no video attached yet.", sample: "The works, numbers and email shown are samples.", none: "No works here yet." }
+  ko: { works: "작품", series: "시리즈", ads: "광고 작업", kit: "미디어킷", ask: "문의하기", lang: "EN", play: "대표작 보기", pop: "인기순", new: "최신순", week: "이번 주", all: "전체", cast: "등장인물", views: "조회수", total: "수록작 조회수", fol: "팔로워", subs: "유튜브 구독자", count: "작품 수", eps: "편", close: "닫기", prev: "이전", next: "다음", ct: "광고·협업 문의", cs: "브랜드 소개와 원하시는 일정을 메일로 보내 주세요.", copy: "주소 복사", copied: "복사했습니다.", nocopy: "위 주소를 직접 선택해 복사해 주세요.", gmail: "Gmail로 쓰기", by: "채널별 팔로워", tools: "제작 툴", partners: "크리에이터 파트너(CPP)", top: "많이 본 작품", orig: "원본 보기", novid: "아직 영상이 연결되지 않은 샘플입니다.", sample: "지금 보이는 작품, 숫자, 이메일은 샘플입니다.", none: "아직 등록된 작품이 없습니다." },
+  en: { works: "Works", series: "Series", ads: "Brand work", kit: "Media kit", ask: "Contact", lang: "한국어", play: "Watch featured", pop: "Popular", new: "Latest", week: "This week", all: "All", cast: "Cast", views: "views", total: "Views, listed works", fol: "Followers", subs: "YouTube subscribers", count: "Works", eps: "episodes", close: "Close", prev: "Previous", next: "Next", ct: "Work with me", cs: "Email me about your brand and the dates you have in mind.", copy: "Copy address", copied: "Copied.", nocopy: "Please select and copy the address above.", gmail: "Write in Gmail", by: "Followers by channel", tools: "Tools", partners: "Creator partner programs", top: "Most watched", orig: "Open original", novid: "This is a sample with no video attached yet.", sample: "The works, numbers and email shown are samples.", none: "No works here yet." }
 };
 const W = SITE.works, tabs = ["works", "series", "ads", "kit"].filter(k => k !== "ads" || W.some(w => w.brand));
 let L = "ko", sort = "pop", pick = "", list = [], at = 0;
@@ -14,11 +14,12 @@ const num = n => new Intl.NumberFormat(L, { notation: "compact", maximumFraction
 const day = d => (d || "").replaceAll("-", ".");
 const sum = (a, k) => a.reduce((s, x) => s + (x[k] || 0), 0);
 const url = u => /^(https?:|media\/)/.test(u || "") ? esc(u) : "";
-const pic = w => url(w.thumb) ? `<img src="${url(w.thumb)}" alt="" loading="lazy">` : poster(w);
+const pic = w => url(w.thumb) ? `<img src="${url(w.thumb)}" alt="" loading="lazy">` : w.art ? poster(w) : `<span class="txt" style="--h:${[...String(w.title)].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 80, 7) - 50}"><b>${tx(w.title)}</b></span>`;
+const embed = w => { const m = /instagram\.com\/(?:reel|p)\/([\w-]+)/.exec(w.link || ""), x = /x\.com\/\w+\/status\/(\d+)/.exec(w.link || ""); return w.youtube ? `https://www.youtube.com/embed/${encodeURIComponent(w.youtube)}?autoplay=1&playsinline=1&rel=0` : m ? `https://www.instagram.com/reel/${m[1]}/embed/` : x ? `https://platform.twitter.com/embed/Tweet.html?id=${x[1]}&theme=dark&lang=${L}` : ""; };
 const when = w => w.date || w.near || "";
 const fresh = w => { const d = (Date.now() - new Date(w.date + "T00:00")) / 864e5; return d >= 0 && d < 8; };
 const tags = w => `<span class="tags">${fresh(w) ? '<i class="new">NEW</i>' : ""}${w.brand || w.tool ? `<i>${esc(w.brand || w.tool)}</i>` : ""}</span>`;
-const card = (w, r) => `<button type="button" class="card" data-w="${W.indexOf(w)}">${pic(w)}${r ? `<i class="rank">#${r}</i>` : ""}${w.on ? `<i class="on">${esc(w.on)}</i>` : ""}<span class="cap">${tags(w)}<b>${tx(w.title)}</b><span class="line">${w.views ? `<span class="v">${num(w.views)}</span>` : ""}<span>${day(w.date)}</span></span></span></button>`;
+const card = (w, r) => `<button type="button" class="card" data-w="${W.indexOf(w)}">${pic(w)}${r ? `<i class="rank">#${r}</i>` : ""}${w.on ? `<i class="on">${esc(w.on)}</i>` : ""}<span class="cap">${tags(w)}${w.thumb || w.art ? `<b>${tx(w.title)}</b>` : ""}<span class="line">${w.views ? `<span class="v">${num(w.views)}</span>` : ""}<span>${day(w.date)}</span></span></span></button>`;
 const grid = (a, ranked) => a.length ? `<div class="grid">${a.map((w, i) => card(w, ranked && i < 3 ? i + 1 : 0)).join("")}</div>` : `<p>${t("none")}</p>`;
 const byViews = a => [...a].sort((x, y) => (y.views || 0) - (x.views || 0));
 const group = k => { const m = new Map(); W.filter(w => w[k]).forEach(w => m.set(w[k], [...(m.get(w[k]) || []), w])); return [...m]; };
@@ -32,7 +33,7 @@ const views = {
     return `<div class="kit"><section><h1>${tx(SITE.name)}</h1><p class="lead">${tx(SITE.intro)}</p>${stats()}</section>
     <section><h2>${t("by")}</h2>${SITE.channels.filter(c => c.followers).map(c => `<div class="bar"><span>${esc(c.name)}</span><i style="width:${(c.followers || 0) / max * 100}%"></i><em>${c.followers ? num(c.followers) : "-"}</em></div>`).join("")}</section>
     <section><h2>${t("top")}</h2><ul>${byViews(W).slice(0, 5).map(w => `<li><span>${tx(w.title)}</span><span>${num(w.views)}</span></li>`).join("")}</ul></section>
-    <section><h2>${t("partners")}</h2><div class="chips">${SITE.partners.map(p => `<span class="tag">${esc(p)}</span>`).join("")}</div></section></div>`;
+    <section><h2>${t("tools")}</h2><div class="chips">${[...new Set(W.map(w => w.tool).filter(Boolean))].map(p => `<span class="tag">${esc(p)}</span>`).join("")}</div><h2>${t("partners")}</h2><div class="chips">${SITE.partners.map(p => `<span class="tag">${esc(p)}</span>`).join("")}</div></section></div>`;
   }
 };
 const stats = () => `<dl class="stats">${[[SITE.channels.filter(c => c.followers).every(c => c.name === "YouTube") ? "subs" : "fol", sum(SITE.channels, "followers")], ["total", sum(W, "views")], ["count", W.length]].filter(x => x[1]).map(([k, n]) => `<div><dt>${t(k)}</dt><dd class="big">${num(n)}</dd></div>`).join("")}</dl>`;
@@ -60,7 +61,7 @@ function show(i) {
   at = (i + list.length) % list.length;
   const w = W[list[at]];
   $("stage").innerHTML = url(w.video) ? `<video src="${url(w.video)}" controls autoplay playsinline loop></video>`
-    : w.youtube ? `<iframe src="https://www.youtube.com/embed/${encodeURIComponent(w.youtube)}?autoplay=1&playsinline=1&rel=0" allow="autoplay; fullscreen" title="${tx(w.title)}"></iframe>` : pic(w);
+    : embed(w) ? `<iframe src="${embed(w)}" allow="autoplay; fullscreen" title="${tx(w.title)}"></iframe>` : pic(w);
   $("player").classList.toggle("wide", !!w.wide);
   $("ptitle").innerHTML = tx(w.title);
   $("pmeta").innerHTML = [day(w.date), w.views && t("views") + " " + num(w.views), esc(w.tool), esc(w.brand)].filter(Boolean).join("\n")
