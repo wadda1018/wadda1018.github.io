@@ -14,12 +14,12 @@ const num = n => new Intl.NumberFormat(L, { notation: "compact", maximumFraction
 const day = d => (d || "").replaceAll("-", ".");
 const sum = (a, k) => a.reduce((s, x) => s + (x[k] || 0), 0);
 const url = u => /^(https?:|media\/)/.test(u || "") ? esc(u) : "";
-const pic = w => url(w.thumb) ? `<img src="${url(w.thumb)}" alt="" loading="lazy">` : w.art ? poster(w) : `<span class="txt" style="--h:${[...String(w.title)].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 80, 7) - 50}"><b>${tx(w.title)}</b></span>`;
+const pic = w => url(w.thumb) ? `<img src="${url(w.thumb)}" alt="" loading="lazy">` : w.art ? poster(w) : `<span class="txt"><span class="tri"></span></span>`;
 const embed = w => { const m = /instagram\.com\/(?:reel|p)\/([\w-]+)/.exec(w.link || ""), x = /x\.com\/\w+\/status\/(\d+)/.exec(w.link || ""); return w.youtube ? `https://www.youtube.com/embed/${encodeURIComponent(w.youtube)}?autoplay=1&playsinline=1&rel=0` : m ? `https://www.instagram.com/reel/${m[1]}/embed/` : x ? `https://platform.twitter.com/embed/Tweet.html?id=${x[1]}&theme=dark&lang=${L}` : ""; };
 const when = w => w.date || w.near || "";
 const fresh = w => { const d = (Date.now() - new Date(w.date + "T00:00")) / 864e5; return d >= 0 && d < 8; };
 const tags = w => `<span class="tags">${fresh(w) ? '<i class="new">NEW</i>' : ""}${w.brand || w.tool ? `<i>${esc(w.brand || w.tool)}</i>` : ""}</span>`;
-const card = (w, r) => `<button type="button" class="card" data-w="${W.indexOf(w)}">${pic(w)}${r ? `<i class="rank">#${r}</i>` : ""}${w.on ? `<i class="on">${esc(w.on)}</i>` : ""}<span class="cap">${tags(w)}${w.thumb || w.art ? `<b>${tx(w.title)}</b>` : ""}<span class="line">${w.views ? `<span class="v">${num(w.views)}</span>` : ""}<span>${day(w.date)}</span></span></span></button>`;
+const card = (w, r) => `<button type="button" class="card" data-w="${W.indexOf(w)}"><span class="shot">${pic(w)}<span class="marks">${r ? `<i class="rank">#${r}</i>` : ""}${fresh(w) ? '<i class="new">NEW</i>' : ""}</span>${w.on ? `<i class="on">${esc(w.on)}</i>` : ""}${w.views ? `<span class="v">${num(w.views)}</span>` : ""}</span><b>${tx(w.title)}</b></button>`;
 const grid = (a, ranked) => a.length ? `<div class="grid">${a.map((w, i) => card(w, ranked && i < 3 ? i + 1 : 0)).join("")}</div>` : `<p>${t("none")}</p>`;
 const byViews = a => [...a].sort((x, y) => (y.views || 0) - (x.views || 0));
 const group = k => { const m = new Map(); W.filter(w => w[k]).forEach(w => m.set(w[k], [...(m.get(w[k]) || []), w])); return [...m]; };
@@ -52,7 +52,7 @@ function draw() {
   $("gmail").href = "https://mail.google.com/mail/?view=cm&to=" + encodeURIComponent(SITE.email);
   $("hero").hidden = now !== "works" || !f;
   $("hero").style.display = $("hero").hidden ? "none" : "";
-  if (f) $("hero").innerHTML = `<div class="feat"><div class="say"><h1>${hot ? "BEST OF<br>THE WEEK" : "FEATURED<br>FILM"}</h1><h2>${tx(f.title)}</h2><button type="button" class="go" data-w="${fi}" aria-label="${t("play")}"><span class="tri"></span><b>${num(f.views)}</b><small>${t("views")}</small></button>${stats()}</div><button type="button" class="art" data-w="${fi}" aria-label="${t("play")}">${pic(f)}<span class="tri"></span><span class="cap">${tags(f)}</span></button></div>`;
+  if (f) $("hero").innerHTML = `<div class="feat"><div class="say"><h1>${hot ? "BEST OF<br>THE WEEK" : "FEATURED<br>FILM"}</h1><h2>${tx(f.title)}</h2><button type="button" class="go" data-w="${fi}" aria-label="${t("play")}"><span class="tri"></span><b>${num(f.views)}</b><small>${t("views")}</small></button>${stats()}</div><button type="button" class="art" data-w="${fi}" aria-label="${t("play")}">${pic(f)}${f.thumb ? '<span class="tri"></span>' : ""}<span class="cap">${tags(f)}</span></button></div>`;
   $("main").innerHTML = views[now]();
   $("foot").textContent = SITE.sample ? t("sample") : "© " + new Date().getFullYear() + " " + (SITE.name[L] || SITE.name);
   $("links").innerHTML = SITE.channels.filter(c => url(c.url)).map(c => `<a href="${url(c.url)}" target="_blank" rel="noopener">${esc(c.name)}</a>`).join("");
